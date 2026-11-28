@@ -1,5 +1,8 @@
-from flask import Blueprint, jsonify, request
-from werkzeug.security import generate_password_hash
+from datetime import datetime, timezone
+
+import jwt
+from flask import Blueprint, current_app, jsonify, request
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from .extensions import db
 from .models import User
@@ -93,3 +96,54 @@ def register():
         "id": user.id,
         "username": user.username,
     }), 201
+
+
+@main.route('/users/login', methods=['POST'])
+def login():
+    data = request.get_json(silent=True)
+
+    if data is None:
+        return jsonify({
+            "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "Request body must be JSON.",
+            }
+        }), 400
+
+    username = data.get("username")
+    password = data.get("password")
+
+    if not username or not password:
+        return jsonify({
+            "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "Username and password are required.",
+            }
+        }), 400
+
+    unauthorized = (
+        jsonify({
+            "error": {
+                "code": "UNAUTHORIZED",
+                "message": "Invalid username or password.",
+            }
+        }),
+        401,
+    )
+
+    user = User.query.filter_by(username=username).first()
+    if user is None or not check_password_hash(user.password_hash, password):
+        return unauthorized
+
+    payload = {
+        "sub": str(user.id),
+        "role": "user",
+        "exp": datetime.now(timezone.utc) + current_app.config["JWT_ACCESS_TOKEN_EXPIRES"],
+    }
+    access_token = jwt.encode(
+        payload,
+        current_app.config["JWT_SECRET_KEY"],
+        algorithm="HS256",
+    )
+
+    return jsonify({"access_token": access_token}), 200

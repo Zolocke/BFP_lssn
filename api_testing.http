@@ -71,3 +71,30 @@ Content-Type: application/json
   "password": "secret12",
   "display_name": "this name is way too long"
 }
+
+### Login — success (200)
+POST {{baseUrl}}/users/login
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "secret12"
+}
+
+### Login — wrong password (401)
+POST {{baseUrl}}/users/login
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "wrong-password"
+}
+
+### Login — unknown user (401)
+POST {{baseUrl}}/users/login
+Content-Type: application/json
+
+{
+  "username": "nobody",
+  "password": "secret12"
+}
