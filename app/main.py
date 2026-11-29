@@ -1,13 +1,50 @@
 from datetime import datetime, timezone
+from functools import wraps
 
 import jwt
-from flask import Blueprint, current_app, jsonify, request
+from flask import Blueprint, current_app, g, jsonify, request
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .extensions import db
 from .models import User
 
 main = Blueprint('main', __name__)
+
+
+def require_auth(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        unauthorized = (
+            jsonify({
+                "error": {
+                    "code": "UNAUTHORIZED",
+                    "message": "Invalid or missing token.",
+                }
+            }),
+            401,
+        )
+
+        auth_header = request.headers.get("Authorization", "")
+        parts = auth_header.split()
+        if len(parts) != 2 or parts[0] != "Bearer":
+            return unauthorized
+
+        try:
+            claims = jwt.decode(
+                parts[1],
+                current_app.config["JWT_SECRET_KEY"],
+                algorithms=["HS256"],
+            )
+            sub = claims.get("sub")
+            if sub is None:
+                return unauthorized
+            g.user_id = int(sub)
+        except (jwt.PyJWTError, TypeError, ValueError):
+            return unauthorized
+
+        return fn(*args, **kwargs)
+
+    return wrapper
 
 
 @main.route('/')
@@ -17,6 +54,12 @@ def index():
 @main.route('/health', methods=['GET'])
 def health():
     return jsonify(status='ok'), 200
+
+
+@main.route('/protected-test', methods=['GET'])
+@require_auth
+def protected_test():
+    return jsonify({"message": "You reached the protected test route"}), 200
 
 
 @main.route('/users/register', methods=['POST'])

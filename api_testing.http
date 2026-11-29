@@ -3,6 +3,9 @@
 ### Health check
 GET {{baseUrl}}/health
 
+### Protected test (200)
+GET {{baseUrl}}/protected-test
+
 ### Register — success (201)
 POST {{baseUrl}}/users/register
 Content-Type: application/json
