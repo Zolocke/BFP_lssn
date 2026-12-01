@@ -39,6 +39,16 @@ def require_auth(fn):
             if sub is None:
                 return unauthorized
             g.user_id = int(sub)
+        except jwt.ExpiredSignatureError:
+            return (
+                jsonify({
+                    "error": {
+                        "code": "UNAUTHORIZED",
+                        "message": "Token has expired.",
+                    }
+                }),
+                401,
+            )
         except (jwt.PyJWTError, TypeError, ValueError):
             return unauthorized
 
