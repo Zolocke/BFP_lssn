@@ -1,10 +1,16 @@
 @baseUrl = http://127.0.0.1:5000
+@accessToken = YOUR_ACCESS_TOKEN_HERE
 
 ### Health check
 GET {{baseUrl}}/health
 
 ### Protected test (200)
 GET {{baseUrl}}/protected-test
+Authorization: Bearer {{accessToken}}
+
+### Get me — current user (200)
+GET {{baseUrl}}/users/me
+Authorization: Bearer {{accessToken}}
 
 ### Register — success (201)
 POST {{baseUrl}}/users/register

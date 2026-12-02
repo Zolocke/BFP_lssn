@@ -72,6 +72,84 @@ def protected_test():
     return jsonify({"message": "You reached the protected test route"}), 200
 
 
+@main.route('/users/me', methods=['GET'])
+@require_auth
+def get_me():
+    user = User.query.get(g.user_id)
+    if user is None:
+        return jsonify({
+            "error": {
+                "code": "NOT_FOUND",
+                "message": "User not found.",
+            }
+        }), 404
+
+    return jsonify({
+        "id": user.id,
+        "username": user.username,
+        "created_at": user.created_at.isoformat(),
+    }), 200
+
+
+@main.route('/users/me', methods=['PATCH'])
+@require_auth
+def update_me():
+    user = User.query.get(g.user_id)
+    if user is None:
+        return jsonify({
+            "error": {
+                "code": "NOT_FOUND",
+                "message": "User not found.",
+            }
+        }), 404
+
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({
+            "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "Request body must be a JSON object.",
+            }
+        }), 400
+
+    if "username" in data:
+        username = data["username"]
+        if not isinstance(username, str) or not username:
+            return jsonify({
+                "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Username is required.",
+                }
+            }), 400
+
+        if len(username) < 3 or len(username) > 17:
+            return jsonify({
+                "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Username must be between 3 and 17 characters.",
+                }
+            }), 400
+
+        existing = User.query.filter_by(username=username).first()
+        if existing is not None and existing.id != user.id:
+            return jsonify({
+                "error": {
+                    "code": "USERNAME_TAKEN",
+                    "message": "That username is already in use.",
+                }
+            }), 409
+
+        user.username = username
+
+    db.session.commit()
+
+    return jsonify({
+        "id": user.id,
+        "username": user.username,
+        "created_at": user.created_at.isoformat(),
+    }), 200
+
+
 @main.route('/users/register', methods=['POST'])
 def register():
     data = request.get_json(silent=True)
