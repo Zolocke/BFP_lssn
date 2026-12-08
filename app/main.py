@@ -72,6 +72,21 @@ def protected_test():
     return jsonify({"message": "You reached the protected test route"}), 200
 
 
+@main.route('/admin/ping', methods=['GET'])
+@require_auth
+def admin_ping():
+    user = User.query.get(g.user_id)
+    if user is None or user.role != "admin":
+        return jsonify({
+            "error": {
+                "code": "FORBIDDEN",
+                "message": "Admin access required.",
+            }
+        }), 403
+
+    return jsonify({"message": "pong"}), 200
+
+
 @main.route('/users/me', methods=['GET'])
 @require_auth
 def get_me():

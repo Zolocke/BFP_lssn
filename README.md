@@ -1,6 +1,6 @@
 # Backend Flask Project
 
-A Flask API for BE106 with health checks, user registration, and JWT login.
+A Flask API for BE106 with health checks, user registration, JWT login, and protected `/users/me` routes.
 
 Project status / shareable notes: [`PROJECT_SUMMARY.md`](PROJECT_SUMMARY.md).
 
@@ -73,8 +73,13 @@ If you ever find older rows that look like plaintext (or were created outside `/
 |--------|------|---------|
 | GET | `/` | Liveness (`ok`) |
 | GET | `/health` | Health JSON |
+| GET | `/protected-test` | Auth check; requires Bearer token |
+| GET | `/users/me` | Current user; requires Bearer token |
+| PATCH | `/users/me` | Update own username; requires Bearer token |
 | POST | `/users/register` | Create user (stores `password_hash`) |
 | POST | `/users/login` | Verify credentials; return JWT |
+
+Protected routes expect `Authorization: Bearer <access_token>` from login.
 
 ### `POST /users/register`
 

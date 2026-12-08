@@ -2,7 +2,7 @@
 
 Living status for BE106 Flask API. Update this as features land; keep [`README.md`](README.md) for setup/run.
 
-**Last updated:** 2026-11-28
+**Last updated:** 2026-12-02
 
 ## What’s in place
 
@@ -12,6 +12,8 @@ Living status for BE106 Flask API. Update this as features land; keep [`README.m
 - `POST /users/login` — verifies credentials, returns HS256 JWT (`access_token`)
 - `require_auth` — reads `Authorization: Bearer <token>`, verifies the JWT, sets `g.user_id`
 - `GET /protected-test` — sample route behind `require_auth`
+- `GET /users/me` — current user profile (auth required)
+- `PATCH /users/me` — update own username (auth required)
 - Health/liveness routes; REST Client fixtures in [`api_testing.http`](api_testing.http)
 
 ## Core resource + models
@@ -32,7 +34,10 @@ Register accepts an optional `display_name` (max 17 characters) and rejects it w
 2. Login (`POST /users/login` in [`app/main.py`](app/main.py)) → lookup by username, `check_password_hash`, then issue JWT.
 3. Token claims: `sub` (string user id), `role` (`"user"`), `exp` (UTC now + `JWT_ACCESS_TOKEN_EXPIRES`).
 4. Config: `JWT_SECRET_KEY` (from env `JWT_SECRET`), `JWT_ACCESS_TOKEN_EXPIRES` (30 min) in [`app/config.py`](app/config.py).
-5. Protected routes use `@require_auth` in [`app/main.py`](app/main.py). It expects `Authorization: Bearer <token>`, decodes with `JWT_SECRET_KEY` and `HS256` (PyJWT checks `exp`), and sets `g.user_id` from `sub`. A missing header, a non-Bearer scheme, or an invalid/expired token returns `401` with code `UNAUTHORIZED` and message `"Invalid or missing token."` Only `GET /protected-test` uses it so far.
+5. Protected routes use `@require_auth` in [`app/main.py`](app/main.py). It expects `Authorization: Bearer <token>`, decodes with `JWT_SECRET_KEY` and `HS256` (PyJWT checks `exp`), and sets `g.user_id` from `sub`.
+   - Missing header, non-Bearer scheme, or invalid token → `401` with `"Invalid or missing token."`
+   - Expired token → `401` with `"Token has expired."`
+6. Routes currently behind `@require_auth`: `GET /protected-test`, `GET /users/me`, `PATCH /users/me`.
 
 ## Structure
 
@@ -52,9 +57,13 @@ Register accepts an optional `display_name` (max 17 characters) and rejects it w
 | GET | `/` | Liveness |
 | GET | `/health` | Health JSON |
 | GET | `/protected-test` | Auth check; requires Bearer token |
+| GET | `/users/me` | Current user; requires Bearer token |
+| PATCH | `/users/me` | Update own username; requires Bearer token |
 | POST | `/users/register` | Create user |
 | POST | `/users/login` | Login → `{ "access_token": "..." }` |
 
 ## Next step
 
-Route protection is in place on the test route. Nothing else is queued in this summary. Open gaps already in the code: `display_name` is validated and then dropped, and `role` is still a hard-coded JWT claim rather than a stored field.
+Add a second resource (for example posts or notes) owned by `User`, with a foreign key relationship and CRUD routes protected by `@require_auth`. That forces practice with model relationships, ownership checks via `g.user_id`, and a migration — the natural next lesson after auth + `/users/me`.
+
+Open gaps already in the code (optional cleanup later): `display_name` is validated and then dropped, and `role` is still a hard-coded JWT claim rather than a stored field.
