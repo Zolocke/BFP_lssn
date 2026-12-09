@@ -1,25 +1,18 @@
 @baseUrl = http://127.0.0.1:5000
-@accessToken = YOUR_ACCESS_TOKEN_HERE
+# Paste a token from Login — success (user) or Login — success (admin)
+@userToken = YOUR_USER_ACCESS_TOKEN_HERE
+@adminToken = YOUR_ADMIN_ACCESS_TOKEN_HERE
+
+###############################################################################
+# Public
+###############################################################################
 
 ### Health check
 GET {{baseUrl}}/health
 
-### Protected test (200)
-GET {{baseUrl}}/protected-test
-Authorization: Bearer {{accessToken}}
-
-### Get me — current user (200)
-GET {{baseUrl}}/users/me
-Authorization: Bearer {{accessToken}}
-
-### Update me — change username (200)
-PATCH {{baseUrl}}/users/me
-Authorization: Bearer {{accessToken}}
-Content-Type: application/json
-
-{
-  "username": "alice2"
-}
+###############################################################################
+# Auth — register
+###############################################################################
 
 ### Register — success (201)
 POST {{baseUrl}}/users/register
@@ -90,6 +83,10 @@ Content-Type: application/json
   "display_name": "this name is way too long"
 }
 
+###############################################################################
+# Auth — login
+###############################################################################
+
 ### Login — success (200)
 POST {{baseUrl}}/users/login
 Content-Type: application/json
@@ -116,3 +113,46 @@ Content-Type: application/json
   "username": "nobody",
   "password": "secret12"
 }
+
+###############################################################################
+# Authenticated user routes
+###############################################################################
+
+### Protected test — with valid token (200)
+GET {{baseUrl}}/protected-test
+Authorization: Bearer {{userToken}}
+
+### Get me — current user (200)
+GET {{baseUrl}}/users/me
+Authorization: Bearer {{userToken}}
+
+### Update me — change username (200)
+PATCH {{baseUrl}}/users/me
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "username": "alice2"
+}
+
+###############################################################################
+# Admin + attack-style denials (authZ / missing auth)
+###############################################################################
+
+### Admin ping — admin token (200)
+GET {{baseUrl}}/admin/ping
+Authorization: Bearer {{adminToken}}
+
+### ATTACK: admin ping with normal user token (403)
+GET {{baseUrl}}/admin/ping
+Authorization: Bearer {{userToken}}
+
+### ATTACK: protected route with no token (401)
+GET {{baseUrl}}/protected-test
+
+### ATTACK: admin ping with no token (401)
+GET {{baseUrl}}/admin/ping
+
+### ATTACK: protected route with garbage token (401)
+GET {{baseUrl}}/protected-test
+Authorization: Bearer not.a.valid.jwt
