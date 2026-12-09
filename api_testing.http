@@ -1,0 +1,158 @@
+@baseUrl = http://127.0.0.1:5000
+# Paste a token from Login — success (user) or Login — success (admin)
+@userToken = YOUR_USER_ACCESS_TOKEN_HERE
+@adminToken = YOUR_ADMIN_ACCESS_TOKEN_HERE
+
+###############################################################################
+# Public
+###############################################################################
+
+### Health check
+GET {{baseUrl}}/health
+
+###############################################################################
+# Auth — register
+###############################################################################
+
+### Register — success (201)
+POST {{baseUrl}}/users/register
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "secret12",
+  "display_name": "Alice"
+}
+
+### Register — duplicate username (409)
+POST {{baseUrl}}/users/register
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "secret12"
+}
+
+### Register — missing body / not JSON (400)
+POST {{baseUrl}}/users/register
+Content-Type: text/plain
+
+not json
+
+### Register — missing username (400)
+POST {{baseUrl}}/users/register
+Content-Type: application/json
+
+{
+  "password": "secret12"
+}
+
+### Register — username too short (400)
+POST {{baseUrl}}/users/register
+Content-Type: application/json
+
+{
+  "username": "ab",
+  "password": "secret12"
+}
+
+### Register — missing password (400)
+POST {{baseUrl}}/users/register
+Content-Type: application/json
+
+{
+  "username": "bob"
+}
+
+### Register — password too short (400)
+POST {{baseUrl}}/users/register
+Content-Type: application/json
+
+{
+  "username": "bob",
+  "password": "short"
+}
+
+### Register — display_name too long (400)
+POST {{baseUrl}}/users/register
+Content-Type: application/json
+
+{
+  "username": "carol",
+  "password": "secret12",
+  "display_name": "this name is way too long"
+}
+
+###############################################################################
+# Auth — login
+###############################################################################
+
+### Login — success (200)
+POST {{baseUrl}}/users/login
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "secret12"
+}
+
+### Login — wrong password (401)
+POST {{baseUrl}}/users/login
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "wrong-password"
+}
+
+### Login — unknown user (401)
+POST {{baseUrl}}/users/login
+Content-Type: application/json
+
+{
+  "username": "nobody",
+  "password": "secret12"
+}
+
+###############################################################################
+# Authenticated user routes
+###############################################################################
+
+### Protected test — with valid token (200)
+GET {{baseUrl}}/protected-test
+Authorization: Bearer {{userToken}}
+
+### Get me — current user (200)
+GET {{baseUrl}}/users/me
+Authorization: Bearer {{userToken}}
+
+### Update me — change username (200)
+PATCH {{baseUrl}}/users/me
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "username": "alice2"
+}
+
+###############################################################################
+# Admin + attack-style denials (authZ / missing auth)
+###############################################################################
+
+### Admin ping — admin token (200)
+GET {{baseUrl}}/admin/ping
+Authorization: Bearer {{adminToken}}
+
+### ATTACK: admin ping with normal user token (403)
+GET {{baseUrl}}/admin/ping
+Authorization: Bearer {{userToken}}
+
+### ATTACK: protected route with no token (401)
+GET {{baseUrl}}/protected-test
+
+### ATTACK: admin ping with no token (401)
+GET {{baseUrl}}/admin/ping
+
+### ATTACK: protected route with garbage token (401)
+GET {{baseUrl}}/protected-test
+Authorization: Bearer not.a.valid.jwt
