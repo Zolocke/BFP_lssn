@@ -1,0 +1,22 @@
+$kind: http-request
+name: Get me — current user (200)
+description: Current user profile (Bearer {{userToken}}).
+url: "{{baseUrl}}/users/me"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{userToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 200', function () {
+          pm.response.to.have.status(200);
+      });
+      pm.test('Has id and username', function () {
+          const body = pm.response.json();
+          pm.expect(body).to.have.property('id');
+          pm.expect(body).to.have.property('username');
+      });
+    language: text/javascript
+order: 2000

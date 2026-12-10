@@ -1,0 +1,3 @@
+$kind: collection
+order: 6000
+description: Bills endpoints (kept beyond api_testing.http coverage)

@@ -20,6 +20,7 @@ class User(db.Model):
         nullable=False,
         default=lambda: datetime.now(timezone.utc),
     )
+    bills = db.relationship("Bill", back_populates="user")
 
 
 class Bill(db.Model):
@@ -38,3 +39,4 @@ class Bill(db.Model):
         db.ForeignKey("users.id"),
         nullable=False,
     )
+    user = db.relationship("User", back_populates="bills")

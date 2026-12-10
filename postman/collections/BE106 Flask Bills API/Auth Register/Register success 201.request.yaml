@@ -1,0 +1,22 @@
+$kind: http-request
+name: Register — success (201)
+url: "{{baseUrl}}/users/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "username": "alice",
+      "password": "secret12",
+      "display_name": "Alice"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 201 or 409', function () {
+          pm.expect([201, 409]).to.include(pm.response.code);
+      });
+    language: text/javascript
+order: 1000

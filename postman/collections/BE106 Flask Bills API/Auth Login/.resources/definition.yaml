@@ -1,0 +1,3 @@
+$kind: collection
+order: 3000
+description: Login success and failure cases from api_testing.http

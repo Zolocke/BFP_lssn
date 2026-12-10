@@ -1,0 +1,13 @@
+name: BE106 Local Dev
+values:
+  - key: baseUrl
+    value: http://127.0.0.1:5000
+    description: Flask app default bind
+  - key: userToken
+    value: ""
+    type: secret
+    description: JWT from Login — success (user); set by script or paste locally
+  - key: adminToken
+    value: ""
+    type: secret
+    description: JWT for an admin user; paste locally — never commit a real token

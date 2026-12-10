@@ -1,0 +1,31 @@
+# BE106 Flask Bills API Workspace
+
+## Purpose
+Git-native Postman workspace for the BE106 Flask bills API. Requests mirror `api_testing.http`, plus bills coverage.
+
+## Contents
+
+### Collection: BE106 Flask Bills API
+- **Public** — Health check
+- **Auth Register** — success + validation failures (400/409)
+- **Auth Login** — success (stores `userToken`) + bad credentials (401)
+- **Users** — protected-test, get/update me (Bearer `userToken`)
+- **AuthZ** — admin ping + intentional denial cases (403/401)
+- **Bills** — list/create (Bearer `userToken`; beyond `api_testing.http`)
+
+### Environment: BE106 Local Dev
+- `baseUrl` — `http://127.0.0.1:5000`
+- `userToken` / `adminToken` — secret placeholders; do not commit real JWTs
+
+## Getting started
+1. Start Flask on port 5000.
+2. Select **BE106 Local Dev**.
+3. Run Health → Register success → Login success.
+4. Run Users / Bills / AuthZ cases as needed.
+5. For admin ping (200), paste an admin JWT into `adminToken` locally.
+
+## What this workspace can't do
+- **No admin user bootstrap** — nothing here creates an admin or fills `adminToken`; Admin ping (200) needs a real admin JWT you mint outside this collection.
+- **No multi-user isolation suite in one click** — AuthZ ATTACK cases check missing/wrong tokens; proving user A never sees user B’s bills needs two distinct logins and two POSTs (run separately or via curl).
+- **Tokens are not durable secrets** — Login writes `userToken` only in the local runtime/environment; do not push or commit filled JWTs.
+- **Local-only target** — `baseUrl` points at `127.0.0.1:5000`; this is not a production or staging contract check.

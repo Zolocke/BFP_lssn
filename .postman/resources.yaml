@@ -1,0 +1,13 @@
+workspace:
+  id: "e1331686-2c49-4d2b-9b60-4645100b2885"
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+cloudResources:
+  collections:
+    ../postman/collections/BE106 Flask Bills API: 56660620-5b3fb864-7a98-42a6-9d77-b5e9a706a80b
+  environments:
+    ../postman/environments/BE106 Local Dev.environment.yaml: 56660620-4f61c3d8-0d93-4823-be9a-7faf588004a8
+  documents:
+    ../postman/documents/Workspace Overview.md: 6cfc9137-7afb-4cf9-9f3f-74460c26f2eb
+  globals:
+    ../postman/globals/workspace.globals.yaml: 334843fe-cf96-454e-8a88-8b404c5d0e4a

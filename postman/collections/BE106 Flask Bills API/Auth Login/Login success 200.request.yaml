@@ -1,0 +1,32 @@
+$kind: http-request
+name: Login — success (200)
+description: Saves userToken on the active environment (and collection) for later requests.
+url: "{{baseUrl}}/users/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "username": "alice",
+      "password": "secret12"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 200', function () {
+          pm.response.to.have.status(200);
+      });
+      const json = pm.response.json();
+      pm.test('Returns access_token', function () {
+          pm.expect(json.access_token).to.be.a('string').and.not.empty;
+      });
+      if (json.access_token) {
+          pm.collectionVariables.set('userToken', json.access_token);
+          if (pm.environment.get('baseUrl') !== undefined) {
+              pm.environment.set('userToken', json.access_token);
+          }
+      }
+    language: text/javascript
+order: 1000

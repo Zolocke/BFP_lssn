@@ -1,0 +1,8 @@
+$kind: collection
+description: >-
+  Mirrored from api_testing.http: health, register/login cases, authenticated
+  user routes, admin/authZ denials, plus bills. Local Flask at {{baseUrl}}.
+variables:
+  baseUrl: http://127.0.0.1:5000
+  userToken: ""
+  adminToken: ""

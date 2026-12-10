@@ -1,0 +1,33 @@
+$kind: http-request
+description: Create a bill for the authenticated user.
+url: "{{baseUrl}}/bills"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Electricity",
+      "amount": "89.50",
+      "due_date": "2026-04-01",
+      "description": "Monthly utility",
+      "category": "utilities"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{userToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 201', function () {
+          pm.response.to.have.status(201);
+      });
+      pm.test('Bill has id and title', function () {
+          const body = pm.response.json();
+          pm.expect(body).to.have.property('id');
+          pm.expect(body.title).to.be.a('string');
+      });
+    language: text/javascript
+order: 2000

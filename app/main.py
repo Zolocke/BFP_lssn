@@ -1,4 +1,5 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+from decimal import Decimal, InvalidOperation
 from functools import wraps
 
 import jwt
@@ -6,7 +7,7 @@ from flask import Blueprint, current_app, g, jsonify, request
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .extensions import db
-from .models import User
+from .models import Bill, User
 
 main = Blueprint('main', __name__)
 
@@ -293,3 +294,141 @@ def login():
     )
 
     return jsonify({"access_token": access_token}), 200
+
+
+@main.route('/bills', methods=['GET'])
+@require_auth
+def list_bills():
+    bills = Bill.query.filter_by(user_id=g.user_id).all()
+    return jsonify([
+        {
+            "id": bill.id,
+            "title": bill.title,
+            "amount": str(bill.amount),
+            "due_date": bill.due_date.isoformat(),
+            "description": bill.description,
+            "category": bill.category,
+            "is_paid": bill.is_paid,
+            "paid_at": bill.paid_at.isoformat() if bill.paid_at else None,
+            "user_id": bill.user_id,
+        }
+        for bill in bills
+    ]), 200
+
+
+@main.route('/bills', methods=['POST'])
+@require_auth
+def create_bill():
+    data = request.get_json(silent=True)
+
+    if data is None or not isinstance(data, dict):
+        return jsonify({
+            "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "Request body must be JSON.",
+            }
+        }), 400
+
+    title = data.get("title")
+    if not isinstance(title, str) or not title:
+        return jsonify({
+            "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "Title is required.",
+            }
+        }), 400
+
+    if len(title) > 120:
+        return jsonify({
+            "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "Title must be at most 120 characters.",
+            }
+        }), 400
+
+    amount_raw = data.get("amount")
+    if amount_raw is None:
+        return jsonify({
+            "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "Amount is required.",
+            }
+        }), 400
+
+    try:
+        amount = Decimal(str(amount_raw))
+    except (InvalidOperation, TypeError, ValueError):
+        return jsonify({
+            "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "Amount must be a number.",
+            }
+        }), 400
+
+    due_date_raw = data.get("due_date")
+    if not isinstance(due_date_raw, str) or not due_date_raw:
+        return jsonify({
+            "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "Due date is required.",
+            }
+        }), 400
+
+    try:
+        due_date = date.fromisoformat(due_date_raw)
+    except ValueError:
+        return jsonify({
+            "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "Due date must be an ISO date (YYYY-MM-DD).",
+            }
+        }), 400
+
+    description = data.get("description")
+    if description is not None and not isinstance(description, str):
+        return jsonify({
+            "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "Description must be a string.",
+            }
+        }), 400
+
+    category = data.get("category")
+    if category is not None:
+        if not isinstance(category, str):
+            return jsonify({
+                "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Category must be a string.",
+                }
+            }), 400
+        if len(category) > 80:
+            return jsonify({
+                "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Category must be at most 80 characters.",
+                }
+            }), 400
+
+    bill = Bill(
+        title=title,
+        amount=amount,
+        due_date=due_date,
+        description=description,
+        category=category,
+        user_id=g.user_id,
+    )
+    db.session.add(bill)
+    db.session.commit()
+
+    return jsonify({
+        "id": bill.id,
+        "title": bill.title,
+        "amount": str(bill.amount),
+        "due_date": bill.due_date.isoformat(),
+        "description": bill.description,
+        "category": bill.category,
+        "is_paid": bill.is_paid,
+        "paid_at": bill.paid_at.isoformat() if bill.paid_at else None,
+        "user_id": bill.user_id,
+    }), 201

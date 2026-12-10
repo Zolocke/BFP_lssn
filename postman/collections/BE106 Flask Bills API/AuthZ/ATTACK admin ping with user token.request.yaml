@@ -1,0 +1,20 @@
+$kind: http-request
+name: ATTACK — admin ping with normal user token (403)
+description: Intentional authZ denial — user JWT must not reach admin ping.
+url: "{{baseUrl}}/admin/ping"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{userToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 403', function () {
+          pm.response.to.have.status(403);
+      });
+      pm.test('Error code FORBIDDEN', function () {
+          pm.expect(pm.response.json().error.code).to.eql('FORBIDDEN');
+      });
+    language: text/javascript
+order: 2000

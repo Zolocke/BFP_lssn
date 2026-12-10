@@ -1,0 +1,3 @@
+$kind: collection
+order: 2000
+description: Registration success and validation cases from api_testing.http
