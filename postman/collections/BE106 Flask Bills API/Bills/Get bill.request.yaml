@@ -1,0 +1,23 @@
+$kind: http-request
+name: Get bill — success (200)
+description: Fetch one bill by id for any authenticated user (no ownership check yet).
+url: "{{baseUrl}}/bills/{{billId}}"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{userToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 200', function () {
+          pm.response.to.have.status(200);
+      });
+      pm.test('Bill has id matching billId', function () {
+          const body = pm.response.json();
+          pm.expect(body).to.have.property('id');
+          pm.expect(String(body.id)).to.eql(pm.variables.get('billId'));
+          pm.expect(body.title).to.be.a('string');
+      });
+    language: text/javascript
+order: 3000

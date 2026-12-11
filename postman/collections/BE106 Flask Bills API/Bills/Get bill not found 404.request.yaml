@@ -1,0 +1,22 @@
+$kind: http-request
+name: Get bill — not found (404)
+description: Missing bill id returns the standard NOT_FOUND error shape.
+url: "{{baseUrl}}/bills/99999"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{userToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 404', function () {
+          pm.response.to.have.status(404);
+      });
+      pm.test('NOT_FOUND error shape', function () {
+          const body = pm.response.json();
+          pm.expect(body.error.code).to.eql('NOT_FOUND');
+          pm.expect(body.error.message).to.eql('Bill not found.');
+      });
+    language: text/javascript
+order: 4000

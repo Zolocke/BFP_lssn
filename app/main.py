@@ -316,6 +316,31 @@ def list_bills():
     ]), 200
 
 
+@main.route('/bills/<int:bill_id>', methods=['GET'])
+@require_auth
+def get_bill(bill_id):
+    bill = Bill.query.filter_by(id=bill_id).first()
+    if bill is None:
+        return jsonify({
+            "error": {
+                "code": "NOT_FOUND",
+                "message": "Bill not found.",
+            }
+        }), 404
+
+    return jsonify({
+        "id": bill.id,
+        "title": bill.title,
+        "amount": str(bill.amount),
+        "due_date": bill.due_date.isoformat(),
+        "description": bill.description,
+        "category": bill.category,
+        "is_paid": bill.is_paid,
+        "paid_at": bill.paid_at.isoformat() if bill.paid_at else None,
+        "user_id": bill.user_id,
+    }), 200
+
+
 @main.route('/bills', methods=['POST'])
 @require_auth
 def create_bill():

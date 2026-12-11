@@ -11,7 +11,7 @@ Git-native Postman workspace for the BE106 Flask bills API. Requests mirror `api
 - **Auth Login** — success (stores `userToken`) + bad credentials (401)
 - **Users** — protected-test, get/update me (Bearer `userToken`)
 - **AuthZ** — admin ping + intentional denial cases (403/401)
-- **Bills** — list/create (Bearer `userToken`; beyond `api_testing.http`)
+- **Bills** — list/create/get-one (Bearer `userToken`; beyond `api_testing.http`)
 
 ### Environment: BE106 Local Dev
 - `baseUrl` — `http://127.0.0.1:5000`

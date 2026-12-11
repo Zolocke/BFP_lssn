@@ -29,5 +29,12 @@ scripts:
           pm.expect(body).to.have.property('id');
           pm.expect(body.title).to.be.a('string');
       });
+      const body = pm.response.json();
+      if (body && body.id !== undefined) {
+          pm.collectionVariables.set('billId', String(body.id));
+          if (pm.environment.get('baseUrl') !== undefined) {
+              pm.environment.set('billId', String(body.id));
+          }
+      }
     language: text/javascript
 order: 2000

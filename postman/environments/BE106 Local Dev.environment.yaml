@@ -11,3 +11,6 @@ values:
     value: ""
     type: secret
     description: JWT for an admin user; paste locally — never commit a real token
+  - key: billId
+    value: ""
+    description: Bill id from Create bill; used by Get bill requests
