@@ -11,7 +11,7 @@ Git-native Postman workspace for the BE106 Flask bills API. Requests mirror `api
 - **Auth Login** — success (stores `userToken`) + bad credentials (401)
 - **Users** — protected-test, get/update me (Bearer `userToken`)
 - **AuthZ** — admin ping + intentional denial cases (403/401)
-- **Bills** — list/create/get-one (Bearer `userToken`; beyond `api_testing.http`)
+- **Bills** — list/create/get-one + ownership ATTACK (Bearer `userToken`; beyond `api_testing.http`)
 
 ### Environment: BE106 Local Dev
 - `baseUrl` — `http://127.0.0.1:5000`
@@ -26,6 +26,6 @@ Git-native Postman workspace for the BE106 Flask bills API. Requests mirror `api
 
 ## What this workspace can't do
 - **No admin user bootstrap** — nothing here creates an admin or fills `adminToken`; Admin ping (200) needs a real admin JWT you mint outside this collection.
-- **No multi-user isolation suite in one click** — AuthZ ATTACK cases check missing/wrong tokens; proving user A never sees user B’s bills needs two distinct logins and two POSTs (run separately or via curl).
+- **No multi-user isolation suite in one click** — Bills ATTACK get-other-user’s-bill expects `billId` owned by someone else and `userToken` for the non-owner; mint those with two logins/POSTs separately.
 - **Tokens are not durable secrets** — Login writes `userToken` only in the local runtime/environment; do not push or commit filled JWTs.
 - **Local-only target** — `baseUrl` points at `127.0.0.1:5000`; this is not a production or staging contract check.

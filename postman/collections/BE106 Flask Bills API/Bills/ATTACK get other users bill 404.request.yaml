@@ -1,0 +1,25 @@
+$kind: http-request
+name: ATTACK get other user's bill (404)
+description: >-
+  Non-owner with a valid userToken must not read another user's bill.
+  Ownership filter returns the same non-enumerating NOT_FOUND as a missing id.
+  Set billId to a bill owned by someone else before running.
+url: "{{baseUrl}}/bills/{{billId}}"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{userToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 404', function () {
+          pm.response.to.have.status(404);
+      });
+      pm.test('Non-enumerating NOT_FOUND shape', function () {
+          const body = pm.response.json();
+          pm.expect(body.error.code).to.eql('NOT_FOUND');
+          pm.expect(body.error.message).to.eql('Bill not found.');
+      });
+    language: text/javascript
+order: 5000

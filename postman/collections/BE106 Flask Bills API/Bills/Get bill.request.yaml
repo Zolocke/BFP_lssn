@@ -1,6 +1,6 @@
 $kind: http-request
 name: Get bill — success (200)
-description: Fetch one bill by id for any authenticated user (no ownership check yet).
+description: Fetch one bill by id owned by the authenticated user (404 if missing or not yours).
 url: "{{baseUrl}}/bills/{{billId}}"
 method: GET
 auth:

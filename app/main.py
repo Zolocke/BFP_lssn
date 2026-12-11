@@ -319,7 +319,7 @@ def list_bills():
 @main.route('/bills/<int:bill_id>', methods=['GET'])
 @require_auth
 def get_bill(bill_id):
-    bill = Bill.query.filter_by(id=bill_id).first()
+    bill = Bill.query.filter_by(id=bill_id, user_id=g.user_id).first()
     if bill is None:
         return jsonify({
             "error": {

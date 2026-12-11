@@ -15,7 +15,7 @@ Living status for BE106 Flask API. Update this as features land; keep [`README.m
 - `GET /users/me` — current user profile (auth required)
 - `PATCH /users/me` — update own username (auth required)
 - `GET /bills`, `POST /bills` — list/create own bills (scoped to `g.user_id`)
-- `GET /bills/<id>` — fetch one bill by id (auth required; **no ownership check yet**)
+- `GET /bills/<id>` — fetch one bill by id (auth + ownership via `g.user_id`; non-enumerating 404)
 - Health/liveness routes; REST Client fixtures in [`api_testing.http`](api_testing.http); Postman under [`postman/`](postman/)
 
 ## Core resource + models
@@ -67,14 +67,13 @@ Register accepts an optional `display_name` (max 17 characters) and rejects it w
 | POST | `/users/login` | Login → `{ "access_token": "..." }` |
 | GET | `/bills` | List current user’s bills |
 | POST | `/bills` | Create a bill for current user |
-| GET | `/bills/<id>` | Get one bill by id (auth only; see gap below) |
+| GET | `/bills/<id>` | Get one bill by id; owner only (non-enumerating 404) |
 
 ## Next step
 
-Enforce ownership on `GET /bills/<id>` via `g.user_id`. Planned behavior for “record exists but isn’t yours”: **non-enumerating 404** (same `NOT_FOUND` shape as a missing id), not 403. Then finish bills CRUD (update / delete / mark paid) with the same ownership rule.
+Finish bills CRUD (update / delete / mark paid) with the same ownership rule as `GET /bills/<id>`: filter by `id` + `g.user_id`, return the same `NOT_FOUND` 404 when missing or not yours.
 
 ## Open gaps
 
-- **`GET /bills/<id>` has no ownership check** — any authenticated user can read any bill by id (confirmed: user B’s JWT gets HTTP 200 for user A’s bill). Auth proves who you are; it does not yet prove the bill is yours.
 - `display_name` is validated on register and then dropped (not stored).
 - Login JWT `role` claim is hard-coded `"user"`; DB `role` is what `/admin/ping` actually uses.
