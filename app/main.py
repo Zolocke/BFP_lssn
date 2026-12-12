@@ -457,3 +457,170 @@ def create_bill():
         "paid_at": bill.paid_at.isoformat() if bill.paid_at else None,
         "user_id": bill.user_id,
     }), 201
+
+
+@main.route("/bills/<int:bill_id>", methods=["PATCH"])
+@require_auth
+def update_bill(bill_id):
+    # Ownership filter comes later; look up by id only for this lesson.
+    bill = Bill.query.get(bill_id)
+    if bill is None:
+        return jsonify({
+            "error": {
+                "code": "NOT_FOUND",
+                "message": "Bill not found.",
+            }
+        }), 404
+
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data, dict):
+        return jsonify({
+            "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "Request body must be a JSON object.",
+            }
+        }), 400
+
+    if "title" in data:
+        title = data["title"]
+        if not isinstance(title, str) or not title:
+            return jsonify({
+                "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Title is required.",
+                }
+            }), 400
+        if len(title) > 120:
+            return jsonify({
+                "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Title must be at most 120 characters.",
+                }
+            }), 400
+        bill.title = title
+
+    if "amount" in data:
+        try:
+            amount = Decimal(str(data["amount"]))
+        except (InvalidOperation, TypeError, ValueError):
+            return jsonify({
+                "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Amount must be a number.",
+                }
+            }), 400
+        bill.amount = amount
+
+    if "due_date" in data:
+        due_date_raw = data["due_date"]
+        if not isinstance(due_date_raw, str) or not due_date_raw:
+            return jsonify({
+                "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Due date must be an ISO date (YYYY-MM-DD).",
+                }
+            }), 400
+        try:
+            bill.due_date = date.fromisoformat(due_date_raw)
+        except ValueError:
+            return jsonify({
+                "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Due date must be an ISO date (YYYY-MM-DD).",
+                }
+            }), 400
+
+    if "description" in data:
+        description = data["description"]
+        if description is not None and not isinstance(description, str):
+            return jsonify({
+                "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Description must be a string.",
+                }
+            }), 400
+        bill.description = description
+
+    if "category" in data:
+        category = data["category"]
+        if category is not None:
+            if not isinstance(category, str):
+                return jsonify({
+                    "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Category must be a string.",
+                    }
+                }), 400
+            if len(category) > 80:
+                return jsonify({
+                    "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "Category must be at most 80 characters.",
+                    }
+                }), 400
+        bill.category = category
+
+    if "is_paid" in data:
+        is_paid = data["is_paid"]
+        if not isinstance(is_paid, bool):
+            return jsonify({
+                "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "is_paid must be a boolean.",
+                }
+            }), 400
+        bill.is_paid = is_paid
+
+    if "paid_at" in data:
+        paid_at_raw = data["paid_at"]
+        if paid_at_raw is None:
+            bill.paid_at = None
+        elif isinstance(paid_at_raw, str) and paid_at_raw:
+            try:
+                bill.paid_at = datetime.fromisoformat(paid_at_raw.replace("Z", "+00:00"))
+            except ValueError:
+                return jsonify({
+                    "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "paid_at must be an ISO datetime or null.",
+                    }
+                }), 400
+        else:
+            return jsonify({
+                "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "paid_at must be an ISO datetime or null.",
+                }
+            }), 400
+
+    db.session.commit()
+
+    return jsonify({
+        "id": bill.id,
+        "title": bill.title,
+        "amount": str(bill.amount),
+        "due_date": bill.due_date.isoformat(),
+        "description": bill.description,
+        "category": bill.category,
+        "is_paid": bill.is_paid,
+        "paid_at": bill.paid_at.isoformat() if bill.paid_at else None,
+        "user_id": bill.user_id,
+    }), 200
+
+
+@main.route("/bills/<int:bill_id>", methods=["DELETE"])
+@require_auth
+def delete_bill(bill_id):
+    # Ownership filter comes later; look up by id only for this lesson.
+    bill = Bill.query.get(bill_id)
+    if bill is None:
+        return jsonify({
+            "error": {
+                "code": "NOT_FOUND",
+                "message": "Bill not found.",
+            }
+        }), 404
+
+    db.session.delete(bill)
+    db.session.commit()
+    return ("", 204)

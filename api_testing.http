@@ -156,3 +156,38 @@ GET {{baseUrl}}/admin/ping
 ### ATTACK: protected route with garbage token (401)
 GET {{baseUrl}}/protected-test
 Authorization: Bearer not.a.valid.jwt
+
+###############################################################################
+# Bills
+###############################################################################
+
+### Create bill — success (201)
+POST {{baseUrl}}/bills
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "title": "Electricity",
+  "amount": "89.50",
+  "due_date": "2026-04-01",
+  "description": "Monthly utility",
+  "category": "utilities"
+}
+
+### Update bill — partial PATCH (200)
+# Replace 1 with a real bill id from Create bill
+PATCH {{baseUrl}}/bills/1
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "title": "Electricity (updated)",
+  "amount": "95.00",
+  "is_paid": true,
+  "paid_at": "2026-04-02T18:30:00+00:00"
+}
+
+### Delete bill — success (204)
+# Replace 1 with a real bill id from Create bill
+DELETE {{baseUrl}}/bills/1
+Authorization: Bearer {{userToken}}

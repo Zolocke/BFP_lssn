@@ -1,0 +1,34 @@
+$kind: http-request
+name: Update bill — partial PATCH (200)
+description: Update provided fields on a bill by id (auth required; ownership filter not applied yet).
+url: "{{baseUrl}}/bills/{{billId}}"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Electricity (updated)",
+      "amount": "95.00",
+      "is_paid": true,
+      "paid_at": "2026-04-02T18:30:00+00:00"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{userToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 200', function () {
+          pm.response.to.have.status(200);
+      });
+      pm.test('Updated fields are reflected', function () {
+          const body = pm.response.json();
+          pm.expect(body.title).to.eql('Electricity (updated)');
+          pm.expect(body.amount).to.eql('95.00');
+          pm.expect(body.is_paid).to.eql(true);
+      });
+    language: text/javascript
+order: 4000
