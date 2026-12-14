@@ -462,9 +462,16 @@ def create_bill():
 @main.route("/bills/<int:bill_id>", methods=["PATCH"])
 @require_auth
 def update_bill(bill_id):
-    # Ownership filter comes later; look up by id only for this lesson.
     bill = Bill.query.get(bill_id)
     if bill is None:
+        return jsonify({
+            "error": {
+                "code": "NOT_FOUND",
+                "message": "Bill not found.",
+            }
+        }), 404
+
+    if bill.user_id != g.user_id:
         return jsonify({
             "error": {
                 "code": "NOT_FOUND",
@@ -611,9 +618,16 @@ def update_bill(bill_id):
 @main.route("/bills/<int:bill_id>", methods=["DELETE"])
 @require_auth
 def delete_bill(bill_id):
-    # Ownership filter comes later; look up by id only for this lesson.
     bill = Bill.query.get(bill_id)
     if bill is None:
+        return jsonify({
+            "error": {
+                "code": "NOT_FOUND",
+                "message": "Bill not found.",
+            }
+        }), 404
+
+    if bill.user_id != g.user_id:
         return jsonify({
             "error": {
                 "code": "NOT_FOUND",
