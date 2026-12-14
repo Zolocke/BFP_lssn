@@ -60,7 +60,7 @@ def require_auth(fn):
 
 @main.route('/')
 def index():
-    return 'ok'
+    return jsonify(status='ok'), 200
 
 @main.route('/health', methods=['GET'])
 def health():
@@ -77,7 +77,15 @@ def protected_test():
 @require_auth
 def admin_ping():
     user = User.query.get(g.user_id)
-    if user is None or user.role != "admin":
+    if user is None:
+        return jsonify({
+            "error": {
+                "code": "NOT_FOUND",
+                "message": "User not found.",
+            }
+        }), 404
+
+    if user.role != "admin":
         return jsonify({
             "error": {
                 "code": "FORBIDDEN",
@@ -119,8 +127,8 @@ def update_me():
             }
         }), 404
 
-    data = request.get_json(silent=True) or {}
-    if not isinstance(data, dict):
+    data = request.get_json(silent=True)
+    if data is None or not isinstance(data, dict):
         return jsonify({
             "error": {
                 "code": "VALIDATION_ERROR",
@@ -170,7 +178,7 @@ def update_me():
 def register():
     data = request.get_json(silent=True)
 
-    if data is None:
+    if data is None or not isinstance(data, dict):
         return jsonify({
             "error": {
                 "code": "VALIDATION_ERROR",
@@ -180,7 +188,7 @@ def register():
 
     username = data.get("username")
 
-    if not username:
+    if not isinstance(username, str) or not username:
         return jsonify({
             "error": {
                 "code": "VALIDATION_ERROR",
@@ -198,7 +206,7 @@ def register():
 
     password = data.get("password")
 
-    if not password:
+    if not isinstance(password, str) or not password:
         return jsonify({
             "error": {
                 "code": "VALIDATION_ERROR",
@@ -206,16 +214,23 @@ def register():
             }
         }), 400
 
-    if len(password) < 7 or len(password) > 128:
+    if len(password) < 7 or len(password) > 100:
         return jsonify({
             "error": {
                 "code": "VALIDATION_ERROR",
-                "message": "Password must be between 7 and 128 characters.",
+                "message": "Password must be between 7 and 100 characters.",
             }
         }), 400
 
     display_name = data.get("display_name")
     if display_name is not None and display_name != "":
+        if not isinstance(display_name, str):
+            return jsonify({
+                "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": "Display name must be a string.",
+                }
+            }), 400
         if len(display_name) > 17:
             return jsonify({
                 "error": {
@@ -249,7 +264,7 @@ def register():
 def login():
     data = request.get_json(silent=True)
 
-    if data is None:
+    if data is None or not isinstance(data, dict):
         return jsonify({
             "error": {
                 "code": "VALIDATION_ERROR",
@@ -363,11 +378,11 @@ def create_bill():
             }
         }), 400
 
-    if len(title) > 120:
+    if len(title) > 50:
         return jsonify({
             "error": {
                 "code": "VALIDATION_ERROR",
-                "message": "Title must be at most 120 characters.",
+                "message": "Title must be at most 50 characters.",
             }
         }), 400
 
@@ -427,11 +442,11 @@ def create_bill():
                     "message": "Category must be a string.",
                 }
             }), 400
-        if len(category) > 80:
+        if len(category) > 20:
             return jsonify({
                 "error": {
                     "code": "VALIDATION_ERROR",
-                    "message": "Category must be at most 80 characters.",
+                    "message": "Category must be at most 20 characters.",
                 }
             }), 400
 
@@ -479,8 +494,8 @@ def update_bill(bill_id):
             }
         }), 404
 
-    data = request.get_json(silent=True) or {}
-    if not isinstance(data, dict):
+    data = request.get_json(silent=True)
+    if data is None or not isinstance(data, dict):
         return jsonify({
             "error": {
                 "code": "VALIDATION_ERROR",
@@ -497,11 +512,11 @@ def update_bill(bill_id):
                     "message": "Title is required.",
                 }
             }), 400
-        if len(title) > 120:
+        if len(title) > 50:
             return jsonify({
                 "error": {
                     "code": "VALIDATION_ERROR",
-                    "message": "Title must be at most 120 characters.",
+                    "message": "Title must be at most 50 characters.",
                 }
             }), 400
         bill.title = title
@@ -558,11 +573,11 @@ def update_bill(bill_id):
                         "message": "Category must be a string.",
                     }
                 }), 400
-            if len(category) > 80:
+            if len(category) > 20:
                 return jsonify({
                     "error": {
                         "code": "VALIDATION_ERROR",
-                        "message": "Category must be at most 80 characters.",
+                        "message": "Category must be at most 20 characters.",
                     }
                 }), 400
         bill.category = category

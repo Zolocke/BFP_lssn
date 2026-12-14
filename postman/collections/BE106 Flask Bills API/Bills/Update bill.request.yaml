@@ -1,6 +1,8 @@
 $kind: http-request
 name: Update bill — partial PATCH (200)
-description: Update provided fields on a bill by id (auth required; ownership filter not applied yet).
+description: >-
+  Partial update by id (auth + ownership; non-enumerating 404 if missing or not yours).
+  Title max 50, category max 20 (aligned with POST /bills).
 url: "{{baseUrl}}/bills/{{billId}}"
 method: PATCH
 headers:
