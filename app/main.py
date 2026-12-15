@@ -1,3 +1,4 @@
+import math
 from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 from functools import wraps
@@ -314,21 +315,54 @@ def login():
 @main.route('/bills', methods=['GET'])
 @require_auth
 def list_bills():
-    bills = Bill.query.filter_by(user_id=g.user_id).all()
-    return jsonify([
-        {
-            "id": bill.id,
-            "title": bill.title,
-            "amount": str(bill.amount),
-            "due_date": bill.due_date.isoformat(),
-            "description": bill.description,
-            "category": bill.category,
-            "is_paid": bill.is_paid,
-            "paid_at": bill.paid_at.isoformat() if bill.paid_at else None,
-            "user_id": bill.user_id,
-        }
-        for bill in bills
-    ]), 200
+    raw_page = request.args.get("page")
+    raw_per_page = request.args.get("per_page")
+
+    try:
+        page = 1 if raw_page is None else int(raw_page)
+        per_page = 20 if raw_per_page is None else int(raw_per_page)
+    except (TypeError, ValueError):
+        return jsonify({
+            "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "page and per_page must be integers.",
+            }
+        }), 400
+
+    if page < 1 or per_page < 1 or per_page > 50:
+        return jsonify({
+            "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "page must be >= 1 and per_page must be between 1 and 50.",
+            }
+        }), 400
+
+    q = Bill.query.filter_by(user_id=g.user_id).order_by(Bill.id)
+    total = q.count()
+    pages = math.ceil(total / per_page)
+    offset = (page - 1) * per_page
+    items = q.offset(offset).limit(per_page).all()
+
+    return jsonify({
+        "items": [
+            {
+                "id": bill.id,
+                "title": bill.title,
+                "amount": str(bill.amount),
+                "due_date": bill.due_date.isoformat(),
+                "description": bill.description,
+                "category": bill.category,
+                "is_paid": bill.is_paid,
+                "paid_at": bill.paid_at.isoformat() if bill.paid_at else None,
+                "user_id": bill.user_id,
+            }
+            for bill in items
+        ],
+        "page": page,
+        "per_page": per_page,
+        "total": total,
+        "pages": pages,
+    }), 200
 
 
 @main.route('/bills/<int:bill_id>', methods=['GET'])
