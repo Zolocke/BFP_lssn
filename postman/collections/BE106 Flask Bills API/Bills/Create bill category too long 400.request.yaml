@@ -1,0 +1,38 @@
+$kind: http-request
+name: Create bill — category too long (400)
+description: >-
+  POST /bills with category longer than 20 characters must fail validation.
+  Expect message: "Category must be at most 20 characters."
+url: "{{baseUrl}}/bills"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Short title",
+      "amount": "10.00",
+      "due_date": "2026-04-01",
+      "category": "this-category-is-too-long"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{userToken}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 400', function () {
+          pm.response.to.have.status(400);
+      });
+      pm.test('Error code VALIDATION_ERROR', function () {
+          pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR');
+      });
+      pm.test('Message Category must be at most 20 characters.', function () {
+          pm.expect(pm.response.json().error.message).to.eql(
+              'Category must be at most 20 characters.'
+          );
+      });
+    language: text/javascript
+order: 2200

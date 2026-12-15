@@ -1,5 +1,8 @@
 $kind: http-request
 name: Register — missing username (400)
+description: >-
+  POST /users/register without username must fail validation.
+  Live curl: {"error":{"code":"VALIDATION_ERROR","message":"Username is required."}} → 400
 url: "{{baseUrl}}/users/register"
 method: POST
 headers:
@@ -18,6 +21,9 @@ scripts:
       });
       pm.test('Error code VALIDATION_ERROR', function () {
           pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR');
+      });
+      pm.test('Message Username is required.', function () {
+          pm.expect(pm.response.json().error.message).to.eql('Username is required.');
       });
     language: text/javascript
 order: 4000

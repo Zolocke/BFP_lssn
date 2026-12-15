@@ -7,11 +7,11 @@ Git-native Postman workspace for the BE106 Flask bills API. Requests mirror `api
 
 ### Collection: BE106 Flask Bills API
 - **Public** — Health check
-- **Auth Register** — success + validation failures (400/409)
+- **Auth Register** — success + validation failures (400/409), including password too long (max 100)
 - **Auth Login** — success (stores `userToken`) + bad credentials (401)
 - **Users** — protected-test, get/update me (Bearer `userToken`)
 - **AuthZ** — admin ping + intentional denial cases (403/401)
-- **Bills** — list/create/get-one + ownership ATTACK (Bearer `userToken`; beyond `api_testing.http`)
+- **Bills** — list/create/get/update/delete + title/category too-long (400) + GET ownership ATTACK (Bearer `userToken`)
 
 ### Environment: BE106 Local Dev
 - `baseUrl` — `http://127.0.0.1:5000`

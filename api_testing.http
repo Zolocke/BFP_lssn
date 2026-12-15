@@ -73,6 +73,15 @@ Content-Type: application/json
   "password": "short"
 }
 
+### Register — password too long (400)
+POST {{baseUrl}}/users/register
+Content-Type: application/json
+
+{
+  "username": "pwdlong",
+  "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+}
+
 ### Register — display_name too long (400)
 POST {{baseUrl}}/users/register
 Content-Type: application/json
@@ -156,3 +165,84 @@ GET {{baseUrl}}/admin/ping
 ### ATTACK: protected route with garbage token (401)
 GET {{baseUrl}}/protected-test
 Authorization: Bearer not.a.valid.jwt
+
+###############################################################################
+# Bills
+###############################################################################
+
+### Create bill — success (201)
+POST {{baseUrl}}/bills
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "title": "Electricity",
+  "amount": "89.50",
+  "due_date": "2026-04-01",
+  "description": "Monthly utility",
+  "category": "utilities"
+}
+
+### Create bill — title too long (400)
+POST {{baseUrl}}/bills
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "title": "This title is deliberately longer than fifty characters total",
+  "amount": "10.00",
+  "due_date": "2026-04-01"
+}
+
+### Create bill — category too long (400)
+POST {{baseUrl}}/bills
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "title": "Short title",
+  "amount": "10.00",
+  "due_date": "2026-04-01",
+  "category": "this-category-is-too-long"
+}
+
+### Get bill — by id (200)
+# Replace 1 with a real bill id from Create bill
+GET {{baseUrl}}/bills/1
+Authorization: Bearer {{userToken}}
+
+### Update bill — partial PATCH (200)
+# Replace 1 with a real bill id from Create bill
+PATCH {{baseUrl}}/bills/1
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "title": "Electricity (updated)",
+  "amount": "95.00",
+  "is_paid": true,
+  "paid_at": "2026-04-02T18:30:00+00:00"
+}
+
+### Update bill — title too long (400)
+PATCH {{baseUrl}}/bills/1
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "title": "This title is deliberately longer than fifty characters total"
+}
+
+### Update bill — category too long (400)
+PATCH {{baseUrl}}/bills/1
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "category": "this-category-is-too-long"
+}
+
+### Delete bill — success (204)
+# Replace 1 with a real bill id from Create bill
+DELETE {{baseUrl}}/bills/1
+Authorization: Bearer {{userToken}}
