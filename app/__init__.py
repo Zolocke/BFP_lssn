@@ -49,7 +49,9 @@ def create_app():
     db.init_app(app)
     migrate.init_app(app, db)
 
+    from .auth import auth as auth_blueprint
     from .main import main as main_blueprint
+    app.register_blueprint(auth_blueprint)
     app.register_blueprint(main_blueprint)
 
     def _error_payload(code, message):
