@@ -1,71 +1,52 @@
 # Backend Flask Project
 
-A Flask API for BE106 with health checks, user registration, JWT login, protected `/users/me` routes, and owned bills CRUD.
+A Flask API for BE106 with health checks, user registration, JWT login, protected routes, and owned bills CRUD.
 
-Living API status and route list: [`PROJECT_SUMMARY.md`](PROJECT_SUMMARY.md).
+## Run with Docker Compose
 
-## Setup
+**Prerequisite:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and running.
+
+From the project root:
 
 ```bash
-# create and activate a virtual environment
-python3 -m venv venv
-source venv/bin/activate   # Windows: venv\Scripts\activate
-
-# install dependencies
-pip install -r requirements.txt
-
-# copy env file at the project root
 cp .env.example .env
+docker compose up --build
 ```
 
-Edit `.env` with the values below (local defaults work as-is for development).
+That starts Postgres and the API. Migrations run automatically on startup.
 
-## Run
+Verify:
 
 ```bash
-export FLASK_APP=app
-flask db upgrade
-flask run
+curl http://127.0.0.1:5000/health
 ```
 
-`FLASK_APP=app` tells Flask to load the `app` package (it uses `create_app()` inside). Run migrations before the first start so the database schema exists.
+Expected: `{"status":"ok"}` with HTTP 200.
+
+Stop the stack with `docker compose down`.
 
 ## Environment variables
 
-Set these in `.env` at the project root:
+Copy [`.env.example`](.env.example) to `.env` at the project root. Replace the placeholders:
 
 ```
 FLASK_CONFIG=development
-JWT_SECRET=your-secret-key-here
-DATABASE_URL=sqlite:///dev.db
+JWT_SECRET=change-me
+POSTGRES_USER=bills
+POSTGRES_PASSWORD=change-me
+POSTGRES_DB=bills
+DATABASE_URL=postgresql+psycopg2://bills:change-me@db:5432/bills
 ```
 
-For production, set a real `DATABASE_URL` (for example Postgres) instead of SQLite.
+Use your own `JWT_SECRET` and `POSTGRES_PASSWORD`. Keep the database hostname as `db` so the API can reach Postgres on the Compose network. Do not commit `.env`.
 
-## Passwords / User
+## API
 
-The `User` model (`app/models.py`) stores **`password_hash`**, never plaintext. `POST /users/register` hashes with Werkzeug’s `generate_password_hash` before insert. See [`PROJECT_SUMMARY.md`](PROJECT_SUMMARY.md) for known gaps (`display_name`, JWT vs DB role).
+The API includes register, login, JWT-protected routes, and CRUD on bills. A logged-in user can create and read their own bills. Another user’s bill is refused.
 
-## Database migrations
-
-Flask-Migrate creates and updates the schema. Apply pending migrations with:
-
-```bash
-flask db upgrade
-```
-
-After model changes:
-
-```bash
-flask db migrate -m "describe your change"
-flask db upgrade
-```
-
-## Testing
-
-With the server running, use [`api_testing.http`](api_testing.http) (VS Code / Cursor REST Client), Postman under [`postman/`](postman/), or curl against `http://127.0.0.1:5000`.
+Route list: [`PROJECT_SUMMARY.md`](PROJECT_SUMMARY.md). Manual checks: [`api_testing.http`](api_testing.http) or [`postman/`](postman/).
 
 ## See also
 
-- [`PROJECT_SUMMARY.md`](PROJECT_SUMMARY.md) — living status, routes, ownership notes, next steps
-- [`HTTP_STATUS_CODES.md`](HTTP_STATUS_CODES.md) — quick reference for API response codes
+- [`PROJECT_SUMMARY.md`](PROJECT_SUMMARY.md) — living status, routes, ownership notes
+- [`HTTP_STATUS_CODES.md`](HTTP_STATUS_CODES.md) — API response codes
