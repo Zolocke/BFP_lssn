@@ -1,45 +1,46 @@
 # Project summary
 
-Living status for BE106 Flask API. Update as features land; setup/run stays in [`README.md`](README.md). Postman under [`postman/`](postman/); REST Client fixtures in [`api_testing.http`](api_testing.http).
+This project is a Flask API for tracking bills. A Flask API is a small web program. Other programs can talk to it.
 
-**Last updated:** 2026-12-15
+## What it can do
 
-## API snapshot
+- A person can register. That means they make an account.
+- A person can login. That means they sign in.
+- After login, they get a JWT. A JWT is a secret pass that proves who they are.
+- JWT protection means some pages only work if you show that pass.
+- CRUD on bills means you can create, read, update, and delete your own bills.
+- There is a health check. It tells you the program is running.
 
-| Method | Path | Purpose |
-|--------|------|---------|
-| GET | `/` | Liveness JSON `{ "status": "ok" }` |
-| GET | `/health` | Health JSON |
-| GET | `/protected-test` | Auth check |
-| GET | `/admin/ping` | Admin ping; missing user → `NOT_FOUND`; non-admin → `FORBIDDEN` |
-| GET | `/users/me` | Current user |
-| PATCH | `/users/me` | Update own username |
-| POST | `/users/register` | Create user (username 3–80 chars; matches DB `String(80)`) |
-| POST | `/users/login` | Login → `{ "access_token": "..." }` |
-| GET | `/bills` | List current user’s bills |
-| POST | `/bills` | Create a bill |
-| GET | `/bills/<id>` | Get one bill; owner only |
-| PATCH | `/bills/<id>` | Partial update; owner only |
-| DELETE | `/bills/<id>` | Delete; owner only |
+## How it is packed
 
-## Layout
+The app is packed in a Docker image. A Docker image is a box that holds the app and what it needs to run.
 
-- [`app/auth.py`](app/auth.py) — blueprint `auth` with `url_prefix='/users'` so `/users/...` URLs stay the same (`/register`, `/login`, `/me`). Holds `require_auth` and the user auth routes. Username on register/`PATCH /users/me` is 3–80 chars (`USERNAME_MAX_LEN = 80`), matching `User.username` `String(80)`.
-- [`app/main.py`](app/main.py) — blueprint `main` for health, admin, and bills. Imports `require_auth` from `auth` to protect bill (and other) routes.
-- [`app/__init__.py`](app/__init__.py) — `create_app()` registers both: `auth_blueprint` then `main_blueprint`.
+Docker Compose starts two boxes together:
+- the bills API
+- Postgres, which is the database that stores users and bills
 
-Resources: `User` (auth) and `Bill` (owned via `user_id`). Protected routes use `@require_auth` from `auth` (Bearer JWT → `g.user_id`).
+## How to run it
 
-## Ownership (bills)
+You need Docker Desktop open.
 
-Bill reads/writes are scoped to the current user. Missing ids and other users’ bills both return the same non-enumerating `NOT_FOUND` (`"Bill not found."`) so ownership cannot be probed.
+Then run these three commands:
 
-## Next step
+```bash
+cp .env.example .env
+docker compose up --build
+curl http://127.0.0.1:5000/health
+```
 
-Add Postman ATTACK requests for cross-user PATCH/DELETE (mirror `ATTACK get other users bill 404`).
+If it works, health says `{"status":"ok"}`.
 
-## Open gaps
+## Where it lives
 
-- `display_name` is validated on register and then dropped (not stored).
-- Login JWT `role` claim is hard-coded `"user"`; DB `role` is what `/admin/ping` actually uses.
-- DB columns for title/category remain wider than request validation (e.g. category DB 80 vs request 20). Username request max is 80 and matches the DB column.
+The code is on GitHub.
+
+Repo: `Zolocke/BFP_lssn`
+
+Branch: `main`
+
+## What is still open
+
+The app is ready to deploy to any hosting platform that supports Docker. Deploy means putting it on a computer that stays on, so other people can open it. That step is not done yet.
