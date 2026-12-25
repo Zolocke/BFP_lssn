@@ -1,0 +1,32 @@
+$kind: http-request
+name: Register — username too long (400)
+description: >-
+  POST /users/register with username longer than 80 characters must fail validation.
+  Expect message: "Username must be between 3 and 80 characters."
+url: "{{baseUrl}}/users/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "username": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "password": "secret12"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 400', function () {
+          pm.response.to.have.status(400);
+      });
+      pm.test('Error code VALIDATION_ERROR', function () {
+          pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR');
+      });
+      pm.test('Message Username must be between 3 and 80 characters.', function () {
+          pm.expect(pm.response.json().error.message).to.eql(
+              'Username must be between 3 and 80 characters.'
+          );
+      });
+    language: text/javascript
+order: 5500

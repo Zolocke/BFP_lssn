@@ -1,0 +1,12 @@
+.git
+.gitignore
+**/.DS_Store
+.env
+venv
+venv312
+**/__pycache__
+**/*.pyc
+**/*.db
+instance
+**/instance
+ANSWERS.md
